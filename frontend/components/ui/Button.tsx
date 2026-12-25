@@ -1,52 +1,39 @@
-import { ButtonHTMLAttributes, ReactNode } from "react";
 import { clsx } from "clsx";
+import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import type { ButtonHTMLAttributes, ComponentProps } from "react";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost";
-  size?: "sm" | "md" | "lg";
-  loading?: boolean;
-  children: ReactNode;
+type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Size = "sm" | "md";
+
+function styles(variant: Variant, size: Size, className?: string) {
+  return clsx(
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition active:scale-[0.98]",
+    "disabled:pointer-events-none disabled:opacity-50",
+    variant === "primary" && "bg-brand text-white hover:bg-brand-dark",
+    variant === "secondary" && "border border-line bg-white text-ink hover:bg-canvas",
+    variant === "ghost" && "text-ink-soft hover:bg-ink/5 hover:text-ink",
+    variant === "danger" && "bg-red-700 text-white hover:bg-red-800",
+    size === "sm" ? "min-h-[44px] px-3 text-sm sm:min-h-[34px]" : "min-h-[44px] px-4 text-sm sm:min-h-[40px]",
+    className,
+  );
 }
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  loading = false,
-  children,
-  className,
-  disabled,
-  ...props
-}: ButtonProps) {
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: Variant;
+  size?: Size;
+  loading?: boolean;
+}
+
+export function Button({ variant = "primary", size = "md", loading = false, children, className, disabled, type = "button", ...props }: ButtonProps) {
   return (
-    <button
-      {...props}
-      disabled={disabled || loading}
-      className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2",
-        {
-          "bg-[#0f3460] text-white hover:bg-[#16213e] focus:ring-[#0f3460] disabled:opacity-60":
-            variant === "primary",
-          "border border-[#0f3460] text-[#0f3460] hover:bg-[#0f3460]/10 focus:ring-[#0f3460]":
-            variant === "secondary",
-          "text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:ring-gray-300":
-            variant === "ghost",
-        },
-        {
-          "px-3 py-1.5 text-sm": size === "sm",
-          "px-5 py-2.5 text-sm": size === "md",
-          "px-7 py-3.5 text-base": size === "lg",
-        },
-        "disabled:cursor-not-allowed",
-        className
-      )}
-    >
-      {loading && (
-        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-        </svg>
-      )}
+    <button {...props} type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={styles(variant, size, className)}>
+      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
       {children}
     </button>
   );
+}
+
+export function LinkButton({ variant = "primary", size = "md", className, ...props }: ComponentProps<typeof Link> & { variant?: Variant; size?: Size; className?: string }) {
+  return <Link {...props} className={styles(variant, size, className)} />;
 }

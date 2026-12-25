@@ -1,22 +1,16 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./lib/**/*.ts"],
   theme: {
     extend: {
       colors: {
-        brand: {
-          dark: "#1a1a2e",
-          mid: "#16213e",
-          accent: "#0f3460",
-          blue: "#533483",
-          light: "#e94560",
-        },
+        brand: { DEFAULT: "#0f3460", dark: "#0a2647", soft: "#e8eef6", accent: "#e94560" },
+        ink: { DEFAULT: "#152033", soft: "#4a5568", faint: "#66728a" },
+        line: "#e3e7ee",
+        canvas: "#f6f7f9",
       },
+      boxShadow: { card: "0 1px 2px rgba(21,32,51,.05)" },
     },
   },
   plugins: [],

@@ -1,254 +1,96 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { FileText, Upload, Eye, Download, CheckCircle, Zap, ShieldCheck, Package, Check } from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { LinkButton } from "@/components/ui/Button";
+
+const FEATURES: [string, string][] = [
+  ["Tax worked out per order", "CGST and SGST, UTGST or IGST from the delivery state. Shipping and discounts are taxed the way GST expects, and every invoice totals exactly what the customer paid."],
+  ["Rates that follow the calendar", "Sold at 12% until September and 5% after? Set both once. Each order gets the rate for its date, or the rate of its own SKU."],
+  ["Numbers you can defend", "Consecutive, never reused, restarted each financial year. Import the same file twice and orders already invoiced are skipped."],
+  ["Returns handled properly", "Credit notes for full or partial returns, linked to the original invoice and capped at what is left to credit."],
+  ["Know who still owes you", "Record payments, see what is overdue, and send a WhatsApp or email reminder. Unpaid invoices can carry a UPI QR code."],
+  ["GSTR-1 in tables", "B2B, B2C, credit notes, HSN summary and document ranges for any month or quarter, as CSV for your accountant."],
+];
+const STEPS: [string, string][] = [
+  ["Add your business", "GSTIN, address, logo and GST rate. Once."],
+  ["Drop in the Shopify export", "See every order, its tax, and anything that needs a fix, before a number is used."],
+  ["Create and download", "One ZIP with a PDF per order, or a single file for printing."],
+];
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white">
-      {/* Nav */}
-      <header className="border-b border-gray-100 sticky top-0 bg-white/95 backdrop-blur z-20">
-        <nav className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#0f3460] font-bold text-xl">
-            <FileText className="w-6 h-6" />
-            InvoiceKit
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm text-gray-500 hover:text-gray-800 transition-colors">
-              Sign In
-            </Link>
-            <Link
-              href="/generate"
-              className="bg-[#0f3460] text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-[#16213e] transition-colors"
-            >
-              Get Started Free →
-            </Link>
-          </div>
-        </nav>
+    <div className="bg-white">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <Logo />
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Link href="/login" className="inline-flex min-h-[44px] items-center px-3 text-sm text-ink-soft hover:text-ink">Sign in</Link>
+          <LinkButton href="/dashboard">Open app</LinkButton>
+        </div>
       </header>
 
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] text-white">
-        <div className="max-w-4xl mx-auto px-4 py-24 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 text-white/80 text-xs font-medium px-3 py-1.5 rounded-full mb-6 border border-white/20">
-            <Zap className="w-3 h-3" /> Built for Indian Shopify sellers
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight mb-5">
-            Bulk GST Invoices from{" "}
-            <span className="text-[#e94560]">Shopify CSV</span>
-            <br />in seconds.
-          </h1>
-          <p className="text-lg text-white/70 max-w-2xl mx-auto mb-8">
-            Upload your Shopify order export, configure your GSTIN & tax rules once, and download
-            perfect CGST/SGST/IGST compliant invoices — all without any coding or accounting software.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/generate"
-              className="bg-[#e94560] hover:bg-[#c73652] text-white font-bold text-base px-8 py-4 rounded-xl transition-colors shadow-lg"
-            >
-              Generate Invoices — Free
-            </Link>
-            <a
-              href="#how-it-works"
-              className="border border-white/30 text-white font-semibold text-base px-8 py-4 rounded-xl hover:bg-white/10 transition-colors"
-            >
-              See how it works
-            </a>
-          </div>
-          <p className="text-xs text-white/40 mt-6">No sign-up required to start. Settings saved in your browser. CSV data never stored on our servers.</p>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="max-w-5xl mx-auto px-4 py-20">
-        <h2 className="text-2xl font-bold text-center text-gray-900 mb-2">
-          Everything you need for GST compliance
-        </h2>
-        <p className="text-center text-gray-500 mb-12">
-          Built around the exact pain points of selling on Shopify in India.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {[
-            {
-              icon: ShieldCheck,
-              title: "CGST / SGST / IGST auto-detection",
-              desc: "We check the buyer's state vs. your seller state and apply the correct split automatically.",
-            },
-            {
-              icon: Package,
-              title: "Date-range GST rate rules",
-              desc: "Handle rate changes effortlessly — set 12% until Sep 2025 and 5% after. We apply the right rate per order.",
-            },
-            {
-              icon: FileText,
-              title: "Bulk PDF generation",
-              desc: "Generate 1,700 invoices in under a minute. Download a ZIP of individual PDFs or one merged PDF.",
-            },
-            {
-              icon: Upload,
-              title: "Works with Shopify CSV",
-              desc: "Export directly from Shopify Admin → Orders → Export. No reformatting needed.",
-            },
-            {
-              icon: Eye,
-              title: "Preview before bulk generate",
-              desc: "See the rendered invoice for your first order before generating the full batch.",
-            },
-            {
-              icon: CheckCircle,
-              title: "No data stored, ever",
-              desc: "Your CSV and company details are processed in memory and discarded. Nothing is saved on our servers.",
-            },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
-              <div className="w-10 h-10 bg-[#0f3460]/10 rounded-xl flex items-center justify-center mb-4">
-                <Icon className="w-5 h-5 text-[#0f3460]" />
-              </div>
-              <h3 className="font-bold text-gray-900 mb-2">{title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{desc}</p>
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
+          <div>
+            <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">GST invoices for every Shopify order</h1>
+            <p className="mt-5 max-w-lg text-lg text-ink-soft">Upload the order export. Get numbered, compliant PDFs, a register of who has paid, and the figures for your GST return.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <LinkButton href="/dashboard" className="px-6">Create invoices <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
+              <LinkButton href="#how" variant="secondary" className="px-6">See how it works</LinkButton>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section
-        id="how-it-works"
-        className="bg-gray-50 border-y border-gray-100 py-20"
-      >
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-2xl font-bold text-center text-gray-900 mb-2">How it works</h2>
-          <p className="text-center text-gray-500 mb-12">Five steps, under two minutes.</p>
-          <div className="space-y-6">
-            {[
-              {
-                n: 1,
-                title: "Enter your company details",
-                desc: "GSTIN, registered address, seller state, HSN code, logo. Saved in your browser for next time.",
-              },
-              {
-                n: 2,
-                title: "Set your GST rate rules",
-                desc: "Map date ranges to GST rates. Handle historical rate changes with multiple rules.",
-              },
-              {
-                n: 3,
-                title: "Upload your Shopify CSV",
-                desc: "Drag & drop the order export CSV. We count orders and validate the format.",
-              },
-              {
-                n: 4,
-                title: "Preview your first invoice",
-                desc: "See a rendered PDF for order #1 — verify logo, layout, and tax figures look correct.",
-              },
-              {
-                n: 5,
-                title: "Download all invoices",
-                desc: "Choose ZIP (one PDF per order) or single merged PDF. Click generate and download.",
-              },
-            ].map(({ n, title, desc }) => (
-              <div key={n} className="flex gap-5 items-start">
-                <div className="w-10 h-10 rounded-full bg-[#0f3460] text-white font-bold flex items-center justify-center flex-shrink-0 text-sm">
-                  {n}
-                </div>
-                <div className="pt-1">
-                  <p className="font-semibold text-gray-900">{title}</p>
-                  <p className="text-sm text-gray-500 mt-0.5">{desc}</p>
-                </div>
-              </div>
-            ))}
+            <p className="mt-5 text-sm text-ink-faint">Free to use. No sign-up needed.</p>
           </div>
-        </div>
-      </section>
+          <SampleInvoice />
+        </section>
 
-      {/* Pricing */}
-      <section className="max-w-4xl mx-auto px-4 py-20">
-        <h2 className="text-2xl font-bold text-center text-gray-900 mb-2">Simple pricing</h2>
-        <p className="text-center text-gray-500 mb-12">Start free. Upgrade when you need more.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
-          {/* Free */}
-          <div className="border border-gray-200 rounded-2xl p-8 bg-white">
-            <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1">Free</p>
-            <p className="text-4xl font-extrabold text-gray-900 mb-1">₹0</p>
-            <p className="text-sm text-gray-400 mb-6">forever</p>
-            <ul className="space-y-3 mb-8">
-              {[
-                "Up to 50 orders per batch",
-                "CGST / SGST / IGST auto-detection",
-                "Logo + custom prefix",
-                "ZIP or merged PDF",
-                "No sign-up required",
-              ].map((f) => (
-                <li key={f} className="flex items-center gap-2 text-sm text-gray-700">
-                  <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/generate"
-              className="block text-center border border-[#0f3460] text-[#0f3460] font-semibold py-2.5 rounded-xl hover:bg-[#0f3460]/5 transition-colors text-sm"
-            >
-              Start for free
-            </Link>
+        <section className="border-y border-line bg-canvas">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+            <h2 className="max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">Built around what goes wrong with invoicing in India</h2>
+            <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURES.map(([t, d]) => <div key={t} className="border-t-2 border-brand pt-4"><dt className="font-semibold">{t}</dt><dd className="mt-2 text-sm leading-relaxed text-ink-soft">{d}</dd></div>)}
+            </dl>
           </div>
+        </section>
 
-          {/* Pro */}
-          <div className="border-2 border-[#0f3460] rounded-2xl p-8 bg-[#0f3460] text-white relative">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#e94560] text-white text-xs font-bold px-3 py-1 rounded-full">
-              MOST POPULAR
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-20">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">How it works</h2>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-3">
+            {STEPS.map(([t, d], i) => <li key={t}><span className="text-3xl font-semibold tabular-nums text-brand">{i + 1}</span><h3 className="mt-2 font-semibold">{t}</h3><p className="mt-1 text-sm text-ink-soft">{d}</p></li>)}
+          </ol>
+        </section>
+
+        <section className="bg-brand text-white">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your records stay yours</h2>
+            <div className="space-y-4 text-white/85">
+              <p>Order exports are read in your browser and never uploaded. Invoices are saved in this browser, or in your account if you sign in.</p>
+              <p>To make a PDF, the invoice is sent to our PDF service, turned into a file and discarded. Download a full backup whenever you like.</p>
+              <LinkButton href="/dashboard" variant="secondary" className="mt-2 border-white">Open InvoiceKit</LinkButton>
             </div>
-            <p className="text-sm font-semibold text-white/60 uppercase tracking-wide mb-1">Pro</p>
-            <p className="text-4xl font-extrabold mb-1">₹499</p>
-            <p className="text-sm text-white/50 mb-6">per month</p>
-            <ul className="space-y-3 mb-8">
-              {[
-                "Unlimited orders per batch",
-                "Invoice history & records",
-                "Priority email support",
-                "Everything in Free",
-              ].map((f) => (
-                <li key={f} className="flex items-center gap-2 text-sm text-white/90">
-                  <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/login"
-              className="block text-center bg-white text-[#0f3460] font-bold py-2.5 rounded-xl hover:bg-gray-100 transition-colors text-sm"
-            >
-              Get Pro →
-            </Link>
           </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-20 text-center px-4 bg-gray-50 border-t border-gray-100">
-        <h2 className="text-3xl font-extrabold text-gray-900 mb-4">
-          Ready to stop doing invoices manually?
-        </h2>
-        <p className="text-gray-500 mb-8 max-w-md mx-auto">
-          Takes 2 minutes to set up. Works for any Indian state.
-        </p>
-        <Link
-          href="/generate"
-          className="inline-block bg-[#0f3460] hover:bg-[#16213e] text-white font-bold text-lg px-10 py-4 rounded-xl transition-colors shadow-lg"
-        >
-          Get Started Free →
-        </Link>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8">
-        <div className="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-400">
-          <div className="flex items-center gap-2 font-semibold text-gray-600">
-            <FileText className="w-4 h-4" />
-            InvoiceKit
-          </div>
-          <p>GST Invoice Generator for Indian Shopify Sellers</p>
-        </div>
-      </footer>
+        </section>
+      </main>
+      <footer className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6"><Logo /><p>GST invoicing for Indian online sellers</p></footer>
     </div>
+  );
+}
+
+function SampleInvoice() {
+  return (
+    <figure aria-label="Sample invoice" className="relative mx-auto w-full max-w-md rounded-lg border border-line bg-white p-5 text-xs shadow-[0_24px_60px_-20px_rgba(15,52,96,.35)] sm:p-7">
+      <div className="flex justify-between border-b-2 border-brand pb-4">
+        <div><p className="text-sm font-semibold">Aryan Traders</p><p className="text-ink-faint">Mumbai, Maharashtra (27)</p></div>
+        <div className="text-right"><p className="text-sm font-semibold text-brand">TAX INVOICE</p><p className="tabular-nums">INV/26-27/048</p></div>
+      </div>
+      <div className="flex justify-between py-4"><div><p className="text-ink-faint">Billed to</p><p className="font-medium">Asha Rao, Bengaluru</p></div><div className="text-right"><p className="text-ink-faint">Place of supply</p><p className="font-medium">Karnataka (29)</p></div></div>
+      <table className="w-full tabular-nums">
+        <thead><tr className="border-y border-line text-left text-ink-faint"><th className="py-2 font-medium">Item</th><th className="py-2 text-right font-medium">Taxable</th><th className="py-2 text-right font-medium">IGST 5%</th><th className="py-2 text-right font-medium">Total</th></tr></thead>
+        <tbody>
+          <tr className="border-b border-line"><td className="py-2.5">Cotton shirt</td><td className="text-right">1,000.00</td><td className="text-right">50.00</td><td className="text-right">1,050.00</td></tr>
+          <tr className="border-b border-line"><td className="py-2.5">Shipping</td><td className="text-right">95.24</td><td className="text-right">4.76</td><td className="text-right">100.00</td></tr>
+        </tbody>
+      </table>
+      <div className="flex items-baseline justify-end gap-6 pt-4"><span className="text-ink-faint">Total</span><span className="text-lg font-semibold tabular-nums">₹1,150.00</span></div>
+      <figcaption className="mt-3 text-ink-faint">Sample</figcaption>
+    </figure>
   );
 }

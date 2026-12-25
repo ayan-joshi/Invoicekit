@@ -1,8 +1,8 @@
 # Frontend
 frontend/node_modules/
 frontend/.next/
-frontend/.env.local
-frontend/.env
+**/.env*
+!**/.env*.example
 
 # Backend
 backend/__pycache__/
@@ -13,5 +13,13 @@ backend/venv/
 backend/.venv/
 
 # General
+.vercel
+.omc/
 .DS_Store
 *.log
+
+frontend/*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+backend/.pytest_cache/
+backend/**/__pycache__/
