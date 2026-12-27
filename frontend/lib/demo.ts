@@ -14,6 +14,35 @@ export function isDemo(): boolean {
 }
 export const setDemo = (on: boolean) => (on ? sessionStorage.setItem(FLAG, "1") : sessionStorage.removeItem(FLAG));
 
+const TOUR = "ik_demo_step";
+export const TOUR_HIDDEN = -1;
+export function getTourStep(): number {
+  try { return Number(sessionStorage.getItem(TOUR) ?? 0); } catch { return 0; }
+}
+export const setTourStep = (n: number) => sessionStorage.setItem(TOUR, String(n));
+
+/** An order export as Shopify writes it, for trying the import: four orders to invoice, one without a state, one cancelled. */
+export function sampleOrders(): string {
+  const on = today();
+  const head = ["Name", "Email", "Financial Status", "Currency", "Subtotal", "Shipping", "Taxes", "Total", "Discount Amount", "Created at", "Lineitem quantity", "Lineitem name", "Lineitem price", "Lineitem sku", "Lineitem discount",
+    ...["Billing", "Shipping"].flatMap((t) => ["Name", "Address1", "City", "Zip", "Province", "Country"].map((f) => `${t} ${f}`)), "Cancelled at", "Payment Method", "Refunded Amount", "Outstanding Balance", "Id"];
+  const orders: [name: string, city: string, zip: string, province: string, product: number, quantity: number, status: string][] = [
+    ["Meera Joshi", "Mumbai", "400050", "MH", 0, 1, "paid"], ["Arjun Nair", "Bengaluru", "560001", "KA", 2, 2, "paid"],
+    ["Divya Raman", "Chennai", "600002", "TN", 4, 1, "pending"], ["Kabir Singh", "New Delhi", "110003", "DL", 3, 1, "paid"],
+    ["Imran Khan", "Hyderabad", "500034", "", 1, 1, "paid"], ["Sourav Das", "Kolkata", "700016", "WB", 0, 1, "voided"],
+  ];
+  const rows = orders.map(([name, city, zip, province, product, quantity, status], i) => {
+    const [title, sku, , rupees, rateBp] = PRODUCTS[product];
+    const total = rupees * quantity;
+    const tax = total - total / (1 + rateBp / 10000);
+    const at = `${on} 00:0${i}:00 +0530`;
+    const place = [name, `${12 + i} Sample Street`, city, zip, province, "IN"];
+    return [`#${2001 + i}`, `customer${i + 1}@example.com`, status, "INR", total.toFixed(2), "0.00", tax.toFixed(2), total.toFixed(2), "0.00", at, quantity, title, rupees.toFixed(2), sku, "0.00",
+      ...place, ...place, status === "voided" ? at : "", "UPI", "0.00", status === "pending" ? total.toFixed(2) : "0.00", 7100000002001 + i];
+  });
+  return [head, ...rows].map((r) => r.join(",")).join("\n");
+}
+
 const gstin = (state: string, pan: string) => `${state}${pan}1Z${gstinCheckDigit(`${state}${pan}1Z`)}`;
 
 const PRODUCTS: [name: string, sku: string, hsn: string, rupees: number, rateBp: number][] = [

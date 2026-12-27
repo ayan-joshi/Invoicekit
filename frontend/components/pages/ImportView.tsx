@@ -9,6 +9,7 @@ import { Input, Select, StateSelect } from "@/components/ui/fields";
 import { Card, Notice, PageHeader, Pills } from "@/components/ui/misc";
 import { errorMessage } from "@/components/ui/toast";
 import { nextNumber, useWorkspace } from "@/components/workspace";
+import { sampleOrders } from "@/lib/demo";
 import { formatDate, today } from "@/lib/domain/dates";
 import { RuleError, sellerProblems } from "@/lib/domain/documents";
 import { formatMoney } from "@/lib/domain/money";
@@ -22,7 +23,7 @@ const SHOWN = 100;
 type View = ImportRow["state"];
 
 export function ImportView() {
-  const { data, issue } = useWorkspace();
+  const { data, issue, store } = useWorkspace();
   const { download, progress, busy } = useDownload();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<{ name: string; orders: ShopifyOrder[] } | null>(null);
@@ -124,7 +125,8 @@ export function ImportView() {
             <p className="text-sm text-ink-soft">{file ? `${file.orders.length} orders` : "In Shopify: Orders, Export, then “CSV for Excel, Numbers or other spreadsheet programs”."}</p>
           </div>
           <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Order export file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void read(f); }} />
-          <Button variant={file ? "secondary" : "primary"} disabled={running} onClick={() => input.current?.click()}>{file ? "Choose another" : "Choose file"}</Button>
+          {store.demo && !file && <Button disabled={running} onClick={() => read(new File([sampleOrders()], "sample-orders.csv"))}>Use sample orders</Button>}
+          <Button variant={file || store.demo ? "secondary" : "primary"} disabled={running} onClick={() => input.current?.click()}>{file ? "Choose another" : "Choose file"}</Button>
         </div>
 
         {file && (

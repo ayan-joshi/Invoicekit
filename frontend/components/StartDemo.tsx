@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DEMO_DB, seedDemo, setDemo } from "@/lib/demo";
+import { DEMO_DB, seedDemo, setDemo, setTourStep } from "@/lib/demo";
 import { LocalStore } from "@/lib/store/local";
 import { LinkButton } from "./ui/Button";
 import { Loading, Notice } from "./ui/misc";
@@ -19,7 +19,7 @@ export function StartDemo() {
     store.subscribe(() => {}); // Tells a demo open in another tab that its records were replaced.
     const fill = async () => { await store.erase(); await seedDemo(store); };
     (navigator.locks ? navigator.locks.request("ik-demo", fill) : fill())
-      .then(() => { setDemo(true); window.location.replace("/dashboard"); })
+      .then(() => { setDemo(true); setTourStep(0); window.location.replace("/dashboard"); })
       .catch((e) => setFailure(errorMessage(e)));
   }, []);
 

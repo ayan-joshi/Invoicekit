@@ -40,7 +40,7 @@ export default function LandingPage() {
               <LinkButton href="/dashboard" className="px-6">Create invoices <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
               <LinkButton href="/demo" prefetch={false} variant="secondary" className="px-6">Try the demo shop</LinkButton>
             </div>
-            <p className="mt-5 text-sm text-ink-faint">Free to use. No sign-up needed.</p>
+            <p className="mt-5 text-sm text-ink-faint">Free to use. No sign-up needed. The demo has a short guide and sample orders to try.</p>
           </div>
           <SampleInvoice />
         </section>
@@ -59,6 +59,7 @@ export default function LandingPage() {
           <ol className="mt-10 grid gap-8 sm:grid-cols-3">
             {STEPS.map(([t, d], i) => <li key={t}><span className="text-3xl font-semibold tabular-nums text-brand">{i + 1}</span><h3 className="mt-2 font-semibold">{t}</h3><p className="mt-1 text-sm text-ink-soft">{d}</p></li>)}
           </ol>
+          <LinkButton href="/demo" prefetch={false} variant="secondary" className="mt-10">See it with sample orders <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
         </section>
 
         <section className="bg-brand text-white">
