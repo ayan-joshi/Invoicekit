@@ -6,6 +6,8 @@ import type { IssueItem, Store } from "./types";
 const PAGE = 1000;
 const STALE_AFTER = 5 * 60_000;
 
+export interface AuditEntry { id: number; at: string; action: string; number: string | null; amount: number | null }
+
 /** Keeps the workspace in the signed-in user's Supabase account. Rules run in the database. */
 export class CloudStore implements Store {
   readonly kind = "cloud";
@@ -80,6 +82,23 @@ export class CloudStore implements Store {
   }
   restore(w: Workspace) { return this.rpc("restore_workspace", { p_workspace: w }); }
   erase() { return this.rpc("erase_workspace"); }
+
+  /** The latest entries of the log that the database keeps. */
+  async activity(): Promise<AuditEntry[]> {
+    const { data, error } = await this.db.from("audit_log").select("id, at, action, number, amount").order("id", { ascending: false }).limit(100);
+    if (error) throw toError(error);
+    return data;
+  }
+
+  /** Deletes the user and, with it, every record. */
+  async deleteAccount(): Promise<void> {
+    await this.rpc("delete_account");
+    // The session is gone on the server; this clears it here, by hand if the connection just dropped.
+    const { error } = await this.db.auth.signOut({ scope: "local" });
+    if (error && typeof document !== "undefined") {
+      for (const c of document.cookie.split("; ")) if (c.startsWith("sb-")) document.cookie = `${c.split("=")[0]}=; path=/; max-age=0`;
+    }
+  }
 
   subscribe(onChange: () => void) {
     // Another device may have changed the account while this tab was in the background.

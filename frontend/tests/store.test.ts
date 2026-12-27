@@ -50,13 +50,14 @@ function client(user: string): SupabaseClient {
     from: (table: string) => ({
       select: (cols: string) => ({
         maybeSingle: () => wrap(as(user, `select ${cols} from public.${table}`).then((r) => r[0] ?? null)),
-        order: (col: string) => ({ range: (a: number, b: number) => wrap(as(user, `select ${cols} from public.${table} order by ${col} limit ${b - a + 1} offset ${a}`)) }),
+        order: (col: string) => ({ limit: (n: number) => wrap(as(user, `select ${cols} from public.${table} order by ${col} desc limit ${n}`)), range: (a: number, b: number) => wrap(as(user, `select ${cols} from public.${table} order by ${col} limit ${b - a + 1} offset ${a}`)) }),
       }),
       upsert: (rows: { id: string; data: unknown }[]) => wrap((async () => {
         for (const r of rows) await as(user, `insert into public.${table} (id, data) values ($1, $2) on conflict (user_id, id) do update set data = excluded.data`, [r.id, json(r.data)]);
       })()),
       delete: () => ({ eq: (_: string, id: string) => wrap(as(user, `delete from public.${table} where id = $1`, [id])) }),
     }),
+    auth: { signOut: async () => ({ error: null }) },
   } as unknown as SupabaseClient;
 }
 
@@ -290,8 +291,82 @@ describe("database access", () => {
     expect((await target.load()).documents).toHaveLength(2);
   });
 
+  it("logs what happens to financial records, and lets nobody edit the log", async () => {
+    const [u, other] = [await newUser(), await newUser()];
+    const s = new CloudStore(client(u));
+    await s.saveSettings(settings);
+    const draft = doc();
+    await s.saveDraft(draft);
+    const p = payment(draft.id, 500);
+    const [inv] = await s.issue([{ doc: draft, payment: p }]);
+    await s.deletePayment(p.id);
+    await s.cancel(inv.id, "wrong buyer");
+    const log = await s.activity();
+    expect(log.map((a) => a.action)).toEqual(["invoice_cancelled", "payment_removed", "payment_recorded", "invoice_issued"]);
+    expect(log[3]).toMatchObject({ number: inv.number, amount: inv.totals.total });
+    expect(await new CloudStore(client(other)).activity()).toEqual([]);
+    for (const sql of ["delete from public.audit_log", "update public.audit_log set action = 'x'", `insert into public.audit_log (user_id, action) values ('${u}', 'x')`]) {
+      await expect(as(u, sql), sql).rejects.toThrow(/permission denied/);
+    }
+    const backup = await s.load();
+    await s.erase();
+    await s.restore(backup);
+    expect((await s.activity()).slice(0, 2).map((a) => a.action)).toEqual(["workspace_restored", "workspace_erased"]);
+    expect(await s.activity()).toHaveLength(6);
+    for (const f of ["ik_erase()", "ik_restore('{}')", "ik_set_next_number('invoice', 'A', 5)"]) await expect(as(u, `select public.${f}`), f).rejects.toThrow(/permission denied/);
+  });
+
+  it("limits how much one account can store", async () => {
+    const u = await newUser();
+    const s = new CloudStore(client(u));
+    await s.saveSettings(settings);
+    const put = (n: number) => as(u, `insert into public.products (id, data) select g.id, jsonb_build_object('id', g.id, 'name', repeat('x', 18000)) from (select gen_random_uuid() as id from generate_series(1, ${n})) g`);
+    const used = async () => Number((await pg.query<{ bytes: string }>("select bytes from public.usage where user_id = $1", [u])).rows[0].bytes);
+    const [inv] = await s.issue([{ doc: doc() }]);
+    const before = await used();
+    for (let i = 0; i < 27; i++) await put(100);
+    await expect(put(100)).rejects.toThrow(/used its 50 MB/); await put(20);
+    await expect(s.saveDraft(doc({ notes: "y".repeat(400_000) }))).rejects.toThrow(/used its 50 MB/);
+    await s.cancel(inv.id, "a full account can still cancel");
+    await as(u, "delete from public.products");
+    expect(await used()).toBeLessThan(before + 1000); // Everything deleted is given back.
+    await put(100);
+    await s.erase();
+    expect(await used()).toBeLessThan(2000); // Only the log is left.
+  });
+
+  it("logs numbering changes and reopened quotes", async () => {
+    const s = new CloudStore(client(await newUser()));
+    await s.saveSettings(settings);
+    await s.setNextNumber("invoice", "INV/25-26/", 40);
+    const [q] = await s.issue([{ doc: doc({ type: "quote" }) }]);
+    await s.setQuoteStatus(q.id, "accepted");
+    await s.setQuoteStatus(q.id, "issued");
+    const log = await s.activity();
+    expect(log.map((a) => a.action)).toEqual(["quote_reopened", "quote_accepted", "quote_issued", "numbering_changed"]);
+    expect(log[3].number).toBe("INV/25-26/040");
+  });
+
+  it("deletes an account with everything in it, and only that account", async () => {
+    const [u, other] = [await newUser(), await newUser()];
+    const [s, o] = [new CloudStore(client(u)), new CloudStore(client(other))];
+    for (const x of [s, o]) {
+      await x.saveSettings(settings);
+      const d = doc();
+      await x.issue([{ doc: d, payment: payment(d.id, 100) }]);
+      await x.putCustomer({ ...EMPTY_PARTY, id: newId(), name: "C", notes: "", updatedAt: "" });
+    }
+    await s.deleteAccount();
+    for (const t of ["workspaces", "documents", "payments", "customers", "audit_log", "usage"]) {
+      const { rows } = await pg.query<{ user_id: string }>(`select distinct user_id from public.${t} where user_id in ($1, $2)`, [u, other]);
+      expect(rows.map((r) => r.user_id), t).toEqual([other]);
+    }
+    expect((await pg.query("select 1 from auth.users where id = $1", [u])).rows).toEqual([]);
+  });
+
   it("refuses anonymous callers", async () => {
     await expect(as(null, "select * from public.documents")).rejects.toThrow(/permission denied/);
-    await expect(as(null, "select public.erase_workspace()")).rejects.toThrow(/permission denied/);
+    for (const f of ["erase_workspace", "delete_account"]) await expect(as(null, `select public.${f}()`), f).rejects.toThrow(/permission denied/);
+    expect(await as(null, "select public.ping() as r")).toEqual([{ r: "ok" }]);
   });
 });

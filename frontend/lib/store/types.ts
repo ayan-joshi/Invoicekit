@@ -16,6 +16,8 @@ export interface IssueItem {
  */
 export interface Store {
   readonly kind: "local" | "cloud";
+  /** Holds the invented records of the demo. */
+  readonly demo?: boolean;
   load(): Promise<Workspace>;
   saveSettings(settings: Settings): Promise<void>;
   putCustomer(customer: Customer): Promise<void>;

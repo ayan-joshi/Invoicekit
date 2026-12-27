@@ -3,15 +3,16 @@ import {
   balanceOf, creditProblem, DEFAULT_SETTINGS, formatNumber, issueProblems, numberProblem, paymentProblem, resolvePrefix, RuleError,
 } from "../domain/documents";
 import type { DocType, InvoiceDoc, Payment, SeriesCounters, Settings, Workspace } from "../domain/types";
+import { DEMO_DB } from "../demo";
 import type { IssueItem, Store } from "./types";
 
 const DB_NAME = "invoicekit";
 const STORES = ["meta", "documents", "payments", "customers", "products"] as const;
 type StoreName = (typeof STORES)[number];
 
-function open(factory: IDBFactory): Promise<IDBDatabase> {
+function open(factory: IDBFactory, name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = factory.open(DB_NAME, 1);
+    const req = factory.open(name, 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       db.createObjectStore("meta");
@@ -46,11 +47,13 @@ export class LocalStore implements Store {
   private db: Promise<IDBDatabase> | null = null;
   private channel: BroadcastChannel | null = null;
 
-  constructor(private readonly factory: IDBFactory = indexedDB) {}
+  constructor(private readonly factory: IDBFactory = indexedDB, private readonly name = DB_NAME) {}
+
+  get demo() { return this.name === DEMO_DB; }
 
   /** Runs `work` in one transaction: it commits as a whole, or on any throw not at all. */
   private async tx<T>(mode: IDBTransactionMode, work: (s: (n: StoreName) => IDBObjectStore) => Promise<T>): Promise<T> {
-    this.db ??= open(this.factory).catch((e) => { this.db = null; throw e; });
+    this.db ??= open(this.factory, this.name).catch((e) => { this.db = null; throw e; });
     const t = (await this.db).transaction(STORES, mode);
     const done = new Promise<void>((resolve, reject) => {
       t.oncomplete = () => resolve();
@@ -265,7 +268,7 @@ export class LocalStore implements Store {
 
   subscribe(onChange: () => void) {
     if (typeof BroadcastChannel === "undefined") return () => {};
-    const channel = new BroadcastChannel(DB_NAME);
+    const channel = new BroadcastChannel(this.name);
     channel.onmessage = onChange;
     this.channel = channel;
     return () => { channel.close(); if (this.channel === channel) this.channel = null; };

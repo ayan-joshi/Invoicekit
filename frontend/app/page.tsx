@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { LeaveDemo } from "@/components/LeaveDemo";
 import { Logo } from "@/components/Logo";
+import { PublicFooter } from "@/components/PublicPage";
 import { LinkButton } from "@/components/ui/Button";
 
 const FEATURES: [string, string][] = [
@@ -20,6 +22,7 @@ const STEPS: [string, string][] = [
 export default function LandingPage() {
   return (
     <div className="bg-white">
+      <LeaveDemo />
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Logo />
         <div className="flex items-center gap-1 sm:gap-2">
@@ -35,7 +38,7 @@ export default function LandingPage() {
             <p className="mt-5 max-w-lg text-lg text-ink-soft">Upload the order export. Get numbered, compliant PDFs, a register of who has paid, and the figures for your GST return.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <LinkButton href="/dashboard" className="px-6">Create invoices <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
-              <LinkButton href="#how" variant="secondary" className="px-6">See how it works</LinkButton>
+              <LinkButton href="/demo" prefetch={false} variant="secondary" className="px-6">Try the demo shop</LinkButton>
             </div>
             <p className="mt-5 text-sm text-ink-faint">Free to use. No sign-up needed.</p>
           </div>
@@ -69,7 +72,7 @@ export default function LandingPage() {
           </div>
         </section>
       </main>
-      <footer className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6"><Logo /><p>GST invoicing for Indian online sellers</p></footer>
+      <PublicFooter />
     </div>
   );
 }
