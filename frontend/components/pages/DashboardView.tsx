@@ -72,6 +72,8 @@ export function DashboardView() {
         </Card>
       )}
 
+      {data.documents.length === 0 && <p className="text-sm text-ink-soft">Want to look around first? <Link href="/demo" prefetch={false} className="font-medium text-brand underline">Open the demo shop</Link>. It does not touch your own records.</p>}
+
       {data.documents.length > 0 && (
         <>
           <dl className="mb-5 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-white shadow-card lg:grid-cols-4">

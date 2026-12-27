@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { DemoTour } from "./DemoTour";
 import { Logo } from "./Logo";
 import { useWorkspace } from "./workspace";
 
@@ -51,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <StorageStatus />
       </aside>
 
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">{children}</main>
+      <main id="main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8"><DemoTour />{children}</main>
 
       {menu && (
         <div className="fixed inset-0 z-30 overflow-y-auto bg-white px-4 pb-28 pt-5 lg:hidden">
@@ -86,9 +87,9 @@ function StorageStatus({ onNavigate }: { onNavigate?: () => void }) {
     <Link href="/settings#data" onClick={onNavigate} className="block rounded-lg border border-line px-3 py-2.5 text-xs text-ink-soft hover:bg-canvas">
       <span className="flex items-center gap-2 font-medium text-ink">
         <span className={clsx("h-2 w-2 rounded-full", store.kind === "cloud" ? "bg-emerald-600" : "bg-amber-500")} aria-hidden />
-        {store.kind === "cloud" ? "Saved to your account" : "Saved in this browser"}
+        {store.demo ? "Demo records" : store.kind === "cloud" ? "Saved to your account" : "Saved in this browser"}
       </span>
-      <span className="mt-0.5 block truncate">{store.kind === "cloud" ? email : "Back up your data"}</span>
+      <span className="mt-0.5 block truncate">{store.demo ? "Not your own data" : store.kind === "cloud" ? email : "Back up your data"}</span>
     </Link>
   );
 }

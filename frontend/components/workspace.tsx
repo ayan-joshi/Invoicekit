@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { formatNumber, resolvePrefix, balancesByInvoice } from "@/lib/domain/documents";
 import type { Balance } from "@/lib/domain/documents";
 import type { Customer, InvoiceDoc, Payment, Product, Settings, Workspace } from "@/lib/domain/types";
+import { DEMO_DB, isDemo } from "@/lib/demo";
 import { CloudStore } from "@/lib/store/cloud";
 import { readLegacySettings } from "@/lib/store/legacy";
 import { LocalStore } from "@/lib/store/local";
@@ -55,7 +56,7 @@ const writes = new WeakMap<Store, number>();
 
 async function loadLocal(store: LocalStore): Promise<Workspace> {
   const data = await store.load();
-  if (data.settings.seller.name || data.documents.length) return data;
+  if (store.demo || data.settings.seller.name || data.documents.length) return data;
   const legacy = readLegacySettings(localStorage);
   if (!legacy) return data;
   return (await store.adopt(legacy)) ? store.load() : data;
@@ -73,9 +74,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (userId.current === (user?.id ?? null)) return;
       userId.current = user?.id ?? null;
       setData(null);
-      setSession({ store: user ? new CloudStore(supabase()) : new LocalStore(), email: user?.email ?? null });
+      setSession({ store: user ? new CloudStore(supabase()) : isDemo() ? new LocalStore(indexedDB, DEMO_DB) : new LocalStore(), email: user?.email ?? null });
     };
-    if (!accountsEnabled) { choose(null); return; }
+    if (!accountsEnabled || isDemo()) { choose(null); return; }
     const { data: sub } = supabase().auth.onAuthStateChange((_event, s) => choose(s?.user ?? null));
     return () => sub.subscription.unsubscribe();
   }, []);

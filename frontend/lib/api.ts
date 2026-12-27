@@ -14,11 +14,13 @@ const CHUNK_LINES = 1000;
 const CHUNK_BYTES = 2_500_000;
 /** Longer than any normal request. Rendering saves nothing, so sending it again is safe. */
 const ANSWER_MS = 75_000;
+const RETRIES = 5;
 
 export type Format = "zip" | "single";
 
 async function post(body: unknown, signal?: AbortSignal): Promise<ArrayBuffer> {
-  // The service turns requests away while it is busy, and a phone connection can drop.
+  // The service turns requests away while it is busy, a phone connection can drop, and a visitor over
+  // the rate limit is refused for up to a minute, which looks like a failed connection. Waits 62 s in all.
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     // Limits the wait for an answer to begin, not the download, which can be slow on a phone.
@@ -31,11 +33,11 @@ async function post(body: unknown, signal?: AbortSignal): Promise<ArrayBuffer> {
     } catch (e) {
       clearTimeout(timer);
       if (signal?.aborted) throw e;
-      if (attempt >= 4) throw new RuleError("Could not reach the PDF service. Your documents are saved. Try the download again in a minute.");
+      if (attempt >= RETRIES) throw new RuleError("Could not reach the PDF service. Your documents are saved. Try the download again in a minute.");
       await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
       continue;
     }
-    if ([502, 503, 504].includes(res.status) && attempt < 4) {
+    if ([429, 502, 503, 504].includes(res.status) && attempt < RETRIES) {
       await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
       continue;
     }
