@@ -116,7 +116,7 @@ begin
         select n.user_id, public.ik_row_bytes(to_jsonb(n)) as b from new_rows n
         union all select o.user_id, -public.ik_row_bytes(to_jsonb(o)) from old_rows o) x group by 1 loop
       update public.usage set bytes = bytes + u.delta where user_id = u.user_id;
-      if u.delta > 1000 then perform public.ik_check_quota(u.user_id, false); end if; -- Cancelling must stay possible.
+      if u.delta > 0 then perform public.ik_check_quota(u.user_id, u.delta <= 1000); end if;
     end loop;
   else
     -- A plain update: when the account itself is being deleted, its total may already be gone.
@@ -127,11 +127,11 @@ begin
   return null;
 end $$;
 
-/* 50 MB of records, about 15,000 invoices. The log may go a little further, so that a full account can still cancel. */
-create function public.ik_check_quota(uid uuid, is_log boolean) returns void
+/* 50 MB of records, about 15,000 invoices. The log and small changes may go a little further, so that a full account can still cancel. */
+create function public.ik_check_quota(uid uuid, may_exceed boolean) returns void
 language plpgsql stable set search_path = '' as $$
 begin
-  if (select bytes from public.usage where user_id = uid) > (case when is_log then 55000000 else 50000000 end) then
+  if (select bytes from public.usage where user_id = uid) > (case when may_exceed then 55000000 else 50000000 end) then
     raise exception 'This account has used its 50 MB of storage. Download a backup, then remove records you no longer need.';
   end if;
 end $$;

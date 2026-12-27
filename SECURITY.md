@@ -28,5 +28,6 @@ This is a one-person project; expect a first answer within a few days.
   Content-Security-Policy is what stands between it and an injected script.
 - Styles may be inline (`style-src 'unsafe-inline'`), because React sets style attributes.
 - The PDF service has no login. It keeps nothing, so there is nothing to read from it.
+- The quota counts live records. Rewriting large records quickly leaves dead space until Postgres cleans it up.
 - The quota is per account. Many accounts together could still fill the free database, so watch its size in Supabase.
 - Owners can erase and restore their whole workspace. The log records that it happened, but a restored backup is the owner's word.

@@ -328,6 +328,10 @@ describe("database access", () => {
     await expect(put(100)).rejects.toThrow(/used its 50 MB/); await put(20);
     await expect(s.saveDraft(doc({ notes: "y".repeat(400_000) }))).rejects.toThrow(/used its 50 MB/);
     await s.cancel(inv.id, "a full account can still cancel");
+    await pg.query("update public.usage set bytes = bytes + 6000000 where user_id = $1", [u]);
+    const grow = "update public.products set data = data || jsonb_build_object('unit', repeat('z', 500)) where id = (select id from public.products limit 1)";
+    await expect(as(u, grow), "small changes cannot go on for ever").rejects.toThrow(/used its 50 MB/);
+    await pg.query("update public.usage set bytes = bytes - 6000000 where user_id = $1", [u]);
     await as(u, "delete from public.products");
     expect(await used()).toBeLessThan(before + 1000); // Everything deleted is given back.
     await put(100);
